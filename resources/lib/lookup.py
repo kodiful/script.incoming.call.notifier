@@ -34,6 +34,7 @@ def search(key):
             # ページ読み込み
             options = webdriver.ChromeOptions()
             with webdriver.Chrome(options=options) as driver:
+                driver.minimize_window()
                 driver.get(url.format(key=key))
                 # xpathに対応するテキストを抽出する
                 text = driver.find_element(By.XPATH, xpath).text
