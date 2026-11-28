@@ -19,7 +19,8 @@ class History(Common):
 
     def append(self, uri, key, name):
         db = DB()
-        db.add_to_history(db.now(), key, name, uri)
+        sql = f'INSERT INTO history (date, key, name, uri) VALUES (:date, :key, :name, :uri)'
+        db.cursor.execute(sql, {'date': db.now(), 'key': key, 'name': name, 'uri': uri})
         db.conn.close()
 
     def update(self, key, name):

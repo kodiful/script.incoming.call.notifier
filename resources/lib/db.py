@@ -48,49 +48,9 @@ class DB(Common):
         self.cursor.execute(self.sql_history)
         self.cursor.execute(self.sql_holidays)
 
-    def add_to_cache(self, key, name):
-        values = {
-            'key': key,
-            'name': name,
-            'modified': self.now()
-        }
-        columns = ', '.join(values.keys())
-        placeholders = ', '.join(['?' for _ in values])
-        sql = f'INSERT OR IGNORE INTO cache ({columns}) VALUES ({placeholders})'
-        self.cursor.execute(sql, list(values.values()))
-    
-    def add_to_phonebook(self, key, name):
-        values = {
-            'key': key,
-            'name': name,
-            'modified': self.now()
-        }
-        columns = ', '.join(values.keys())
-        placeholders = ', '.join(['?' for _ in values])
-        sql = f'INSERT OR IGNORE INTO phonebook ({columns}) VALUES ({placeholders})'
-        self.cursor.execute(sql, list(values.values()))
-
-    def add_to_history(self, date, key, name, uri):
-        values = {
-            'date': date or self.now(),
-            'key': key,
-            'name': name,
-            'uri': uri
-        }
-        columns = ', '.join(values.keys())
-        placeholders = ', '.join(['?' for _ in values])
-        sql = f'INSERT OR IGNORE INTO history ({columns}) VALUES ({placeholders})'
-        self.cursor.execute(sql, list(values.values()))
-
     def now(self):
         now = datetime.now()
         return now.strftime("%Y-%m-%d %H:%M:%S")  # 2025-02-22 05:35:43
-    
-    def add_holiday(self, values):
-        columns = ', '.join(values.keys())
-        placeholders = ', '.join(['?' for _ in values])
-        sql = f'INSERT INTO holidays ({columns}) VALUES ({placeholders})'
-        self.cursor.execute(sql, list(values.values()))
 
     # 祝祭日を判定する
     def is_holiday(self, date):

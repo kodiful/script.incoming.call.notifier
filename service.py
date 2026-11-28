@@ -2,11 +2,9 @@
 
 import sys
 import os
-import glob
-import shutil
-import json
 import xbmc
 import xbmcaddon
+import json
 
 from urllib.parse import urlencode
 
@@ -19,64 +17,31 @@ from resources.lib.lookup import lookup
 path = Common.GET('pjsua2')
 # 設定をチェック
 if os.path.isfile(path) and os.path.basename(path) == 'pjsua2.py':
-    pass
+    # パスを追加
+    sys.path.append(os.path.dirname(path))
 else:
     Common.ADDON.openSettings()
     sys.exit()
 
-# pjsua2をインポート
-try:
-    # コピー先のディレクトリを用
-    dir = os.path.dirname(Common.PY_FILE)
-    os.makedirs(dir, exist_ok=True)
-    # pjsua2.pyをコピー
-    shutil.copy(path, Common.PY_FILE)
-    # _pjsua2.soをコピー
-    path = glob.glob(os.path.join(os.path.dirname(path), '_pjsua2*.so'))[0]
-    shutil.copy(path, Common.SO_FILE)
-    # インポート実行
-    from resources.pjsua2 import pjsua2 as pj
-except Exception as e:
-    Common.notify('Importing pjsua2 failed', error=True)
-    Common.log(e)
-    sys.exit()
+# seleniumのパス設定を取得
+selenium_path = Common.GET('selenium')
+# 設定をチェック
+if os.path.isdir(selenium_path):
+    # パスを追加
+    sys.path.append(os.path.join(selenium_path, '..'))
 
-# 旧形式のデータをインポート
+import pjsua2 as pj
+
+# DBが無い場合は作成し、祝日データをインポート
 if os.path.exists(Common.DB_PATH) is False:
-    # 旧形式のjsonファイルからインポート
     db = DB()
-    # 旧形式のjsonファイルのバックアップ先
-    backupdir = os.path.join(Common.PROFILE_PATH, '~backup')
-    os.makedirs(backupdir, exist_ok=True)
-    # cache
-    json_file = os.path.join(Common.PROFILE_PATH, 'cache.json')
-    if os.path.exists(json_file):
-        with open(json_file, encoding='utf-8') as f:
-            for key, name in json.loads(f.read()).items():
-                db.add_to_cache(key, name)
-        shutil.move(json_file, backupdir)
-    # phonebook
-    json_file = os.path.join(Common.PROFILE_PATH, 'phonebook.json')
-    if os.path.exists(json_file):
-        with open(json_file, encoding='utf-8') as f:
-            for key, name in json.loads(f.read()).items():
-                db.add_to_phonebook(key, name)
-        shutil.move(json_file, backupdir)
-    # history
-    json_file = os.path.join(Common.PROFILE_PATH, 'history.json')
-    if os.path.exists(json_file):
-        with open(json_file, encoding='utf-8') as f:
-            for item in json.loads(f.read()):
-                db.add_to_history(f"{item['date']} {item['time']}", item['key'], item['name'], item['uri'])
-        shutil.move(json_file, backupdir)
-    # holidaysテーブル作成
+    # holidaysテーブルに祝日データを設定
     json_file = os.path.join(Common.DATA_PATH, 'json', 'holidays.json')
+    sql = f'INSERT INTO holidays (date, name) VALUES (:date, :name)'
     with open(json_file, encoding='utf-8') as f:
         for data in json.loads(f.read()):
-            db.add_holiday(data)
-    # インポート完了
+            db.cursor.execute(sql, data)
     db.conn.close()
-
 
 class Account(pj.Account):
 

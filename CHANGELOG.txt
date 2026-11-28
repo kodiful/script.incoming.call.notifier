@@ -1,3 +1,7 @@
+2026-11-28 v6.0
+pjsua2, seleniumの設定方法を変更
+電話番号検索の設定方法を変更
+
 2025-10-17 v5.1
 電話番号検索をselenium+chromedriver+Chrome(Chromium)で実行するよう変更
 

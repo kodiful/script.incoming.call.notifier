@@ -5,7 +5,6 @@ import re
 from resources.lib.common import Common
 from resources.lib.phonebook import PhoneBook
 from resources.lib.history import History
-from resources.lib.search import search
 
 
 def parse(uri):
@@ -14,6 +13,42 @@ def parse(uri):
     if m:
         key = m.group(1) or m.group(2) or m.group(4) or m.group(3)
     return key
+
+def search(key):
+    # seleniumのインポートを試みる
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.common.by import By
+    except ImportError as e:
+        return None
+    # 電話番号検索
+    try:
+        # 番号案内ページのURL, XPath, Regexp
+        url = Common.GET('url')  # "https://www.telnavi.jp/phone/{key}"
+        xpath = Common.GET('xpath')  # "//*[@id='contents_t']/h1"
+        regexp = Common.GET('regexp')  # "電話番号[0-9-/]+は(.+)です"
+        if url and xpath and regexp:
+            url = url.strip()
+            xpath = xpath.strip()
+            regexp = regexp.strip()
+            # ページ読み込み
+            options = webdriver.ChromeOptions()
+            with webdriver.Chrome(options=options) as driver:
+                driver.get(url.format(key=key))
+                # xpathに対応するテキストを抽出する
+                text = driver.find_element(By.XPATH, xpath).text
+            # スクレイピング
+            match = re.match(regexp, text)
+            if match:
+                name = match.group(1)
+            else:
+                name = None
+        else:
+            name = None
+    except Exception as e:
+        name = None
+        Common.log(e)
+    return name
 
 def lookup(uri):
     name = None

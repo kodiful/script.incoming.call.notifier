@@ -88,6 +88,26 @@ msgctxt "#32204"
 msgid "[COLOR lightgreen]Update phonebook[/COLOR]"
 msgstr ""
 
+msgctxt "#32300"
+msgid "Number Search"
+msgstr ""
+
+msgctxt "#32301"
+msgid "Path to selenium"
+msgstr ""
+
+msgctxt "#32302"
+msgid "Search URL"
+msgstr ""
+
+msgctxt "#32303"
+msgid "XPath"
+msgstr ""
+
+msgctxt "#32304"
+msgid "Regexp"
+msgstr ""
+
 msgctxt "#32900"
 msgid "%Y/%m/%d(%a) %H:%M:%S"
 msgstr ""

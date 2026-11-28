@@ -88,6 +88,26 @@ msgctxt "#32204"
 msgid "[COLOR lightgreen]Update phonebook[/COLOR]"
 msgstr "[COLOR lightgreen]電話帳を更新する[/COLOR]"
 
+msgctxt "#32300"
+msgid "Number Search"
+msgstr "電話番号検索"
+
+msgctxt "#32301"
+msgid "Path to selenium"
+msgstr "seleniumのパス"
+
+msgctxt "#32302"
+msgid "Search URL"
+msgstr "検索URL"
+
+msgctxt "#32303"
+msgid "XPath"
+msgstr "XPath"
+
+msgctxt "#32304"
+msgid "Regexp"
+msgstr "正規表現"
+
 msgctxt "#32900"
 msgid "%Y/%m/%d(%a) %H:%M:%S"
 msgstr "%Y年%m月%d日(%a) %H:%M:%S"

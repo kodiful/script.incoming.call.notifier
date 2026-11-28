@@ -28,8 +28,8 @@ class PhoneBook(Common):
     
     def update(self, key, name):
         db = DB()
-        sql = f'UPDATE {self.table} SET name = :name WHERE key = :key'
-        db.cursor.execute(sql, {'key': key, 'name': name})
+        sql = f'INSERT INTO {self.table} (key, name, modified) VALUES (:key, :name, :modified) ON CONFLICT (key) DO UPDATE SET name = excluded.name, modified = excluded.modified'
+        db.cursor.execute(sql, {'key': key, 'name': name, 'modified': db.now()})
         db.conn.close()
         return name
 
