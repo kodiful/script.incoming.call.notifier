@@ -89,8 +89,8 @@ msgid "[COLOR lightgreen]Update phonebook[/COLOR]"
 msgstr "[COLOR lightgreen]電話帳を更新する[/COLOR]"
 
 msgctxt "#32300"
-msgid "Number Search"
-msgstr "電話番号検索"
+msgid "Search Settings"
+msgstr "検索設定"
 
 msgctxt "#32301"
 msgid "Path to selenium"

@@ -15,15 +15,11 @@ def parse(uri):
     return key
 
 def search(key):
-    # seleniumのインポートを試みる
     try:
+        # seleniumインポート
         from selenium import webdriver
         from selenium.webdriver.common.by import By
-    except ImportError as e:
-        return None
-    # 電話番号検索
-    try:
-        # 番号案内ページのURL, XPath, Regexp
+        # 電話番号検索
         url = Common.GET('url')  # "https://www.telnavi.jp/phone/{key}"
         xpath = Common.GET('xpath')  # "//*[@id='contents_t']/h1"
         regexp = Common.GET('regexp')  # "電話番号[0-9-/]+は(.+)です"
