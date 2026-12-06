@@ -10,8 +10,7 @@ from urllib.parse import urlencode
 
 from resources.lib.common import Common
 from resources.lib.db import DB
-from resources.lib.lookup import parse
-from resources.lib.lookup import lookup
+from resources.lib.lookup import parse, Lookup
 
 # pjsua2.pyのパス設定を取得
 path = Common.GET('pjsua2')
@@ -23,30 +22,15 @@ else:
     Common.ADDON.openSettings()
     sys.exit()
 
-# seleniumのパス設定を取得
-selenium_path = Common.GET('selenium')
-# 設定をチェック
-if os.path.isdir(selenium_path):
-    # パスを追加
-    sys.path.append(os.path.join(selenium_path, '..'))
-
+# pjsua2をインポート
 import pjsua2 as pj
 
-# DBが無い場合は作成し、祝日データをインポート
-if os.path.exists(Common.DB_PATH) is False:
-    db = DB()
-    # holidaysテーブルに祝日データを設定
-    json_file = os.path.join(Common.DATA_PATH, 'json', 'holidays.json')
-    sql = f'INSERT INTO holidays (date, name) VALUES (:date, :name)'
-    with open(json_file, encoding='utf-8') as f:
-        for data in json.loads(f.read()):
-            db.cursor.execute(sql, data)
-    db.conn.close()
 
 class Account(pj.Account):
 
     def __init__(self):
         super().__init__()
+        self.lookup = Lookup()
         self.notified = False
 
     def onRegState(self, param):
@@ -129,7 +113,7 @@ class Account(pj.Account):
         if Common.GET('cec') == 'true':
             xbmc.executebuiltin('CECActivateSource')
         # 発信者番号から番号検索
-        name, key = lookup(info.remoteUri)
+        name, key = self.lookup.lookup(info.remoteUri)
         local = parse(info.localUri)
         # ディスプレイに通知
         Common.notify(name)
@@ -151,13 +135,24 @@ class Account(pj.Account):
 
 if __name__ == '__main__':
 
-    # settings
+    # 設定を取得
     port = Common.GET('port')
     extension = Common.GET('extension')
     domain = Common.GET('domain')
     realm = Common.GET('realm')
     username = Common.GET('username')
     password = Common.GET('password')
+
+    # DBが無い場合は作成して祝日データをインポート
+    if os.path.exists(Common.DB_PATH) is False:
+        db = DB()
+        # holidaysテーブルに祝日データを設定
+        json_file = os.path.join(Common.DATA_PATH, 'json', 'holidays.json')
+        sql = f'INSERT INTO holidays (date, name) VALUES (:date, :name)'
+        with open(json_file, encoding='utf-8') as f:
+            for data in json.loads(f.read()):
+                db.cursor.execute(sql, data)
+        db.conn.close()
 
     # create and initialize the library
     ep_cfg = pj.EpConfig()
