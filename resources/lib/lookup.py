@@ -2,6 +2,7 @@
 
 import re
 import sys
+
 from pathlib import Path
 
 from resources.lib.common import Common
@@ -47,6 +48,7 @@ class Lookup(Common):
             self._driver = None
             try:
                 driver.quit()
+                self._driver = None
             except Exception as e:
                 self.log(e)
         # 新しいdriverを作成
@@ -55,6 +57,15 @@ class Lookup(Common):
         driver.minimize_window()
         self._driver = driver
         return driver
+
+    def _shutdown_driver(self):
+        driver = self._driver
+        if driver:
+            try:
+                driver.quit()
+                self._driver = None
+            except Exception as e:
+                self.log(e)
 
     def _search(self, key):
         try:
@@ -138,4 +149,7 @@ class Lookup(Common):
         name, remote = self._lookup(remoteUri)
         local = self._parse_uri(localUri)
         return name, remote, local
+
+    def shutdownDriver(self):
+        self._shutdown_driver()
 

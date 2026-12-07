@@ -19,12 +19,13 @@ path = Path(Common.GET('pjsua2'))
 if path.is_file() and path.name == 'pjsua2.py':
     # パスを追加
     sys.path.append(str(path.parent))
-    # pjsua2をインポート
+    # インポート
     import pjsua2 as pj
 else:
     # パスが未設定の場合は設定画面を開いて終了
     Common.ADDON.openSettings()
     sys.exit()
+
 
 class Account(pj.Account, Lookup):
 
@@ -199,6 +200,7 @@ if __name__ == '__main__':
             Common.notify('SIP event handler failed (%d)' % status, error=True)
 
     # shutdown the account
+    ac.shutdownDriver()  # shutdown webdriver
     ac.shutdown()
 
     # destroy the library
