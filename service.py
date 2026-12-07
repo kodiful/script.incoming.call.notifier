@@ -6,31 +6,31 @@ import xbmc
 import xbmcaddon
 import json
 
+from pathlib import Path
 from urllib.parse import urlencode
 
 from resources.lib.common import Common
 from resources.lib.db import DB
-from resources.lib.lookup import parse, Lookup
+from resources.lib.lookup import Lookup
 
 # pjsua2.pyのパス設定を取得
-path = Common.GET('pjsua2')
+path = Path(Common.GET('pjsua2'))
 # 設定をチェック
-if os.path.isfile(path) and os.path.basename(path) == 'pjsua2.py':
+if path.is_file() and path.name == 'pjsua2.py':
     # パスを追加
-    sys.path.append(os.path.dirname(path))
+    sys.path.append(str(path.parent))
+    # pjsua2をインポート
+    import pjsua2 as pj
 else:
+    # パスが未設定の場合は設定画面を開いて終了
     Common.ADDON.openSettings()
     sys.exit()
 
-# pjsua2をインポート
-import pjsua2 as pj
-
-
-class Account(pj.Account):
+class Account(pj.Account, Lookup):
 
     def __init__(self):
         super().__init__()
-        self.lookup = Lookup()
+        Lookup.__init__(self)
         self.notified = False
 
     def onRegState(self, param):
@@ -113,8 +113,7 @@ class Account(pj.Account):
         if Common.GET('cec') == 'true':
             xbmc.executebuiltin('CECActivateSource')
         # 発信者番号から番号検索
-        name, key = self.lookup.lookup(info.remoteUri)
-        local = parse(info.localUri)
+        name, remote, local = self.parseUri(info.remoteUri, info.localUri)
         # ディスプレイに通知
         Common.notify(name)
         xbmc.executebuiltin('Container.Refresh')
@@ -123,8 +122,8 @@ class Account(pj.Account):
         if notifier:
             try:
                 xbmcaddon.Addon(notifier)
-                template = Common.STR(32913)  # "{name}<{key}>から<{local}>に着信がありました"
-                message = template.format(name=name, key=key, local=local)
+                template = Common.STR(32913)  # "{name}<{remote}>から<{local}>に着信がありました"
+                message = template.format(name=name, remote=remote, local=local)
                 xbmc.executebuiltin('RunPlugin("plugin://%s?%s")' % (notifier, urlencode({
                     'addon': Common.ADDON_NAME,
                     'message': message

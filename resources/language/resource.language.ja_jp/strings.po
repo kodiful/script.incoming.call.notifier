@@ -153,8 +153,8 @@ msgid "Unavailable"
 msgstr "通知不可"
 
 msgctxt "#32913"
-msgid "Incoming call from {name}<{key}> to <{local}>"
-msgstr "{name}<{key}>から<{local}>に着信がありました"
+msgid "Incoming call from {name}<{remote}> to <{local}>"
+msgstr "{name}<{remote}>から<{local}>に着信がありました"
 
 msgctxt "#32990"
 msgid "Additional addon neccessary"

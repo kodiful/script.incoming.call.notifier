@@ -153,7 +153,7 @@ msgid "Unavailable"
 msgstr ""
 
 msgctxt "#32913"
-msgid "Incoming call from {name}<{key}> to <{local}>"
+msgid "Incoming call from {name}<{remote}> to <{local}>"
 msgstr ""
 
 msgctxt "#32990"
