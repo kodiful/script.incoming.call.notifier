@@ -17,21 +17,16 @@ from resources.lib.lookup import Lookup
 path = Path(Common.GET('pjsua2'))
 # 設定をチェック
 if path.is_file() and path.name == 'pjsua2.py':
-    # パスを追加
+    # パスを追加してインポート
     sys.path.append(str(path.parent))
-    # インポート
-    import pjsua2 as pj
-else:
-    # パスが未設定の場合は設定画面を開いて終了
-    Common.ADDON.openSettings()
-    sys.exit()
+    import pjsua2 as pj  # type: ignore
 
 
-class Account(pj.Account, Lookup):
+class Account(pj.Account):
 
     def __init__(self):
         super().__init__()
-        Lookup.__init__(self)
+        self.lookup = Lookup()
         self.notified = False
 
     def onRegState(self, param):
@@ -114,7 +109,7 @@ class Account(pj.Account, Lookup):
         if Common.GET('cec') == 'true':
             xbmc.executebuiltin('CECActivateSource')
         # 発信者番号から番号検索
-        name, remote, local = self.parseUri(info.remoteUri, info.localUri)
+        name, remote, local = self.lookup.parse(info.remoteUri, info.localUri)
         # ディスプレイに通知
         Common.notify(name)
         xbmc.executebuiltin('Container.Refresh')
@@ -135,13 +130,10 @@ class Account(pj.Account, Lookup):
 
 if __name__ == '__main__':
 
-    # 設定を取得
-    port = Common.GET('port')
-    extension = Common.GET('extension')
-    domain = Common.GET('domain')
-    realm = Common.GET('realm')
-    username = Common.GET('username')
-    password = Common.GET('password')
+    # pjsua2がインポートされていない場合は設定画面を開いて終了
+    if 'pjsua2' not in sys.modules:
+        Common.ADDON.openSettings()
+        sys.exit(1)
 
     # DBが無い場合は作成して祝日データをインポート
     if os.path.exists(Common.DB_PATH) is False:
@@ -153,6 +145,14 @@ if __name__ == '__main__':
             for data in json.loads(f.read()):
                 db.cursor.execute(sql, data)
         db.conn.close()
+
+    # 設定を取得
+    port = Common.GET('port')
+    extension = Common.GET('extension')
+    domain = Common.GET('domain')
+    realm = Common.GET('realm')
+    username = Common.GET('username')
+    password = Common.GET('password')
 
     # create and initialize the library
     ep_cfg = pj.EpConfig()
@@ -200,7 +200,7 @@ if __name__ == '__main__':
             Common.notify('SIP event handler failed (%d)' % status, error=True)
 
     # shutdown the account
-    ac.shutdownDriver()  # shutdown webdriver
+    ac.lookup.shutdown()  # shutdown webdriver
     ac.shutdown()
 
     # destroy the library

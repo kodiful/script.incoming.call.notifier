@@ -13,11 +13,10 @@ from resources.lib.history import History
 path = Path(Common.GET('selenium'))
 # 設定をチェック
 if path.is_dir() and path.name == 'selenium':
-    # パスを追加
+    # パスを追加してインポート
     sys.path.append(str(path.parent))
-    # インポート
     from selenium import webdriver
-    from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowException
+    from selenium.common.exceptions import InvalidSessionIdException, NoSuchWindowException, NoSuchElementException
 
 
 class Lookup(Common):
@@ -25,7 +24,7 @@ class Lookup(Common):
     def __init__(self):
         self._driver = None
 
-    def _parse_uri(self, uri):
+    def _parse(self, uri):
         regexp = re.compile(r'(?:"(.*)"|(.*))\s*<(sip:(.*)@.*|.*)>')
         match = regexp.search(uri)
         if match is None:
@@ -58,7 +57,7 @@ class Lookup(Common):
         self._driver = driver
         return driver
 
-    def _shutdown_driver(self):
+    def _shutdown(self):
         driver = self._driver
         if driver:
             try:
@@ -73,8 +72,8 @@ class Lookup(Common):
             driver = self._get_driver()
             if driver:
                 # 電話番号検索
-                url = self.GET('url')  # "https://www.telnavi.jp/phone/{key}"
-                xpath = self.GET('xpath')  # "//*[@id='contents_t']/h1"
+                url = self.GET('url')        # "https://www.telnavi.jp/phone/{key}"
+                xpath = self.GET('xpath')    # "//*[@id='contents_t']/h1"
                 regexp = self.GET('regexp')  # "電話番号[0-9-/]+は(.+)です"
                 if url and xpath and regexp:
                     url = url.strip()
@@ -83,21 +82,26 @@ class Lookup(Common):
                     # ページ読み込み
                     driver.minimize_window()
                     driver.get(url.format(key=key))
-                    # xpathに対応するテキストを抽出する
-                    text = driver.find_element('xpath', xpath).text
+                    # xpathに対応する要素を抽出する
+                    elem = driver.find_element('xpath', xpath)
                     # スクレイピング
-                    match = re.match(regexp, text)
+                    match = re.match(regexp, elem.text)
                     if match:
                         name = match.group(1)
                     else:
                         # 正規表現にマッチしない
                         name = None
+                        self.log('Regexp does not match for text: %s' % elem.text)
                 else:
                     # url, xpath, regexpが設定されていない
                     name = None
             else:
                 # webdriverがない
                 name = None
+        except NoSuchElementException as e:
+            # xpathに対応する要素が見つからない
+            name = None
+            self.log('XPath does not match any element: %s' % url)
         except Exception as e:
             name = None
             self.log(e)
@@ -105,7 +109,7 @@ class Lookup(Common):
 
     def _lookup(self, remoteUri):
         name = None
-        remote = self._parse_uri(remoteUri)
+        remote = self._parse(remoteUri)
         # 0で始まって9桁以上ある場合は電話番号として先ず電話帳、次にキャッシュ、最後にウェブを検索
         if re.compile('^0[0-9]{8,}').search(remote):
             # 電話帳を検索
@@ -143,13 +147,13 @@ class Lookup(Common):
         History().append(remoteUri, remote or 'n/a', name or 'n/a')
         return name, remote
 
-    def parseUri(self, remoteUri, localUri):
+    def parse(self, remoteUri, localUri):
         # remoteUri: <sip:0120102030@127.0.0.1>
         # localUri: <sip:5@127.0.0.1>
         name, remote = self._lookup(remoteUri)
-        local = self._parse_uri(localUri)
+        local = self._parse(localUri)
         return name, remote, local
 
-    def shutdownDriver(self):
-        self._shutdown_driver()
+    def shutdown(self):
+        self._shutdown()
 
